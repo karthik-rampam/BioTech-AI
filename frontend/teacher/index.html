@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioTech AI – Teacher Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../public/css/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <a href="../index.html" class="back-btn">← Back to Home</a>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>👩‍🏫 Teacher Portal</h2>
+                <p>Create quizzes for your students</p>
+            </div>
+
+            <div class="form-group">
+                <label for="quizText">Quiz Content</label>
+                <textarea id="quizText"
+                    placeholder="Enter your quiz questions here...&#10;&#10;Example:&#10;1. What is DNA?&#10;2. Explain photosynthesis&#10;3. What are enzymes?"
+                    style="min-height: 200px;" autofocus></textarea>
+            </div>
+
+            <button onclick="createQuizHandler()" id="createBtn">
+                <span id="btnText">Create Quiz</span>
+                <span id="btnSpinner" class="spinner" style="display: none;"></span>
+            </button>
+
+            <div id="errorBox" class="error" style="display:none;"></div>
+        </div>
+
+        <div class="card" id="successCard" style="display:none;">
+            <h3>✅ Quiz Created Successfully!</h3>
+            <div class="success" id="quizCodeBox">
+                <div>
+                    <strong>Quiz Code:</strong> <span id="quizCode"></span>
+                </div>
+            </div>
+            <button onclick="copyQuizCode()" class="copy-btn">
+                📋 Copy Code
+            </button>
+            <p style="margin-top: 1rem; color: var(--text-secondary); font-size: 0.875rem;">
+                Share this code with your students to access the quiz.
+            </p>
+        </div>
+    </div>
+
+    <script src="../public/js/api.js"></script>
+    <script>
+        async function createQuizHandler() {
+            const quizCodeBox = document.getElementById("quizCodeBox");
+            const quizCode = document.getElementById("quizCode");
+            const successCard = document.getElementById("successCard");
+            const errorBox = document.getElementById("errorBox");
+            const createBtn = document.getElementById("createBtn");
+            const btnText = document.getElementById("btnText");
+            const btnSpinner = document.getElementById("btnSpinner");
+            const quizTextInput = document.getElementById("quizText");
+
+            // Validate input
+            if (!quizTextInput.value.trim()) {
+                errorBox.innerText = "⚠️ Please enter quiz content";
+                errorBox.style.display = "block";
+                quizTextInput.focus();
+                return;
+            }
+
+            // Hide previous results
+            errorBox.style.display = "none";
+            successCard.style.display = "none";
+
+            // Disable button and show spinner
+            createBtn.disabled = true;
+            btnText.style.display = "none";
+            btnSpinner.style.display = "inline-block";
+
+            const data = {
+                content: quizTextInput.value
+            };
+
+            try {
+                const res = await createQuiz(data);
+                quizCode.innerText = res.quiz_code;
+                successCard.style.display = "block";
+                successCard.classList.add('fade-in');
+
+                // Clear the textarea
+                quizTextInput.value = "";
+            } catch (error) {
+                errorBox.innerText = "❌ Error: " + error.message + ". Please check if the backend server is running on port 8000.";
+                errorBox.style.display = "block";
+            } finally {
+                // Re-enable button and hide spinner
+                createBtn.disabled = false;
+                btnText.style.display = "inline";
+                btnSpinner.style.display = "none";
+            }
+        }
+
+        function copyQuizCode() {
+            const code = document.getElementById("quizCode").innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                // Show feedback
+                const btn = event.target;
+                const originalText = btn.innerText;
+                btn.innerText = "✅ Copied!";
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                }, 2000);
+            }).catch(err => {
+                alert("Failed to copy: " + err);
+            });
+        }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,14 @@
+{
+    "name": "PCR Experiment",
+    "theory": "PCR is a technique used to make many copies of DNA.",
+    "parameters": {
+        "temperature": [
+            55,
+            95
+        ],
+        "cycles": [
+            20,
+            40
+        ]
+    }
+}

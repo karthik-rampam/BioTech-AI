@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - BioTech AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../public/css/style.css">
+</head>
+
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()">☰</button>
+
+    <!-- Overlay for mobile -->
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="dashboard">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>🧬 BioTech AI</h2>
+                <p>Student Dashboard</p>
+            </div>
+
+            <div style="padding: var(--spacing-md); padding-bottom: 0;">
+                <button class="send-btn" style="width: 100%;" onclick="startNewChat()">
+                    + New Chat
+                </button>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-section="home" onclick="navigateTo('home', event)">
+                    <span class="icon">🏠</span>
+                    <span class="label">Home (Chat)</span>
+                </a>
+                <a href="#" class="nav-item" data-section="modules" onclick="navigateTo('modules', event)">
+                    <span class="icon">📘</span>
+                    <span class="label">Modules</span>
+                </a>
+                <a href="#" class="nav-item" data-section="quizzes" onclick="navigateTo('quizzes', event)">
+                    <span class="icon">📝</span>
+                    <span class="label">Quizzes</span>
+                </a>
+                <a href="#" class="nav-item" data-section="labs" onclick="navigateTo('labs', event)">
+                    <span class="icon">🧪</span>
+                    <span class="label">Virtual Labs</span>
+                </a>
+                <a href="#" class="nav-item" data-section="performance" onclick="navigateTo('performance', event)">
+                    <span class="icon">📊</span>
+                    <span class="label">Performance</span>
+                </a>
+                <a href="#" class="nav-item" data-section="history" onclick="navigateTo('history', event)">
+                    <span class="icon">🕘</span>
+                    <span class="label">Chat History</span>
+                </a>
+            </nav>
+
+            <div style="padding: var(--spacing-md); border-top: 1px solid var(--border-color);">
+                <a href="../index.html" style="color: var(--text-secondary); font-size: 0.875rem;">
+                    ← Back to Home
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <section id="home-section" class="section active chat-section">
+                <div class="chat-app" id="chatApp">
+                    <!-- Landing State -->
+                    <div class="chat-landing" id="chatLanding">
+                        <h1 class="landing-title">Welcome to BioTech AI</h1>
+                        <p class="landing-sub">Ask me anything about Biology 🌿</p>
+                    </div>
+
+                    <!-- Chat Card Area (Visible but small on landing) -->
+                    <div class="chat-card" id="chatCard">
+                        <div id="chatMessages" class="chat-messages">
+                            <!-- Welcome message or initial chats -->
+                        </div>
+
+                        <!-- Input Section now INSIDE the card -->
+                        <div class="chat-input-container">
+                            <!-- Restoration of Controls -->
+                            <div class="chat-controls-compact" id="chatControls">
+                                <select id="studentClass" class="compact-select">
+                                    <option value="11" selected>Class 11</option>
+                                    <option value="12">Class 12</option>
+                                    <option value="9">Class 9</option>
+                                    <option value="10">Class 10</option>
+                                </select>
+                                <select id="examMode" class="compact-select">
+                                    <option value="normal" selected>Normal Mode</option>
+                                    <option value="exam">Exam Mode</option>
+                                </select>
+                                <label class="compact-checkbox">
+                                    <input type="checkbox" id="useRag" checked>
+                                    <span>NCERT Only</span>
+                                </label>
+                            </div>
+
+                            <div class="chat-input-bar">
+                                <textarea id="question" placeholder="Type a message..." rows="1"></textarea>
+                                <button onclick="askQuestion()" id="askBtn">
+                                    <span id="btnText">➤</span>
+                                    <span id="btnSpinner" class="spinner-small" style="display: none;"></span>
+                                </button>
+                            </div>
+                            <div id="errorBox" class="error" style="display:none;"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Modules Section -->
+            <section id="modules-section" class="section">
+                <div class="card dashboard-card">
+                    <h2>📘 Learning Modules</h2>
+                    <p>Chapter-wise biotechnology content for your class</p>
+                </div>
+
+                <div class="card dashboard-card">
+                    <div class="form-group">
+                        <label for="moduleClassFilter">Filter by Class</label>
+                        <select id="moduleClassFilter" onchange="filterModules()">
+                            <option value="all">All Classes</option>
+                            <option value="9">Class 9</option>
+                            <option value="10">Class 10</option>
+                            <option value="11">Class 11</option>
+                            <option value="12">Class 12</option>
+                        </select>
+                    </div>
+
+                    <div class="module-grid" id="moduleGrid">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+
+                    <!-- PDF Viewer Container (Hidden by default) -->
+                    <div id="pdfViewerContainer" class="pdf-viewer-container" style="display: none;">
+                        <div class="viewer-header"
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-md);">
+                            <button onclick="closeModulePDF()" class="btn-secondary">← Back to Chapters</button>
+                            <h3 id="currentChapterTitle" style="margin: 0;">Chapter Title</h3>
+                        </div>
+                        <iframe id="moduleIframe" src="" width="100%" height="700px" frameborder="0"
+                            style="border-radius: var(--radius-lg); box-shadow: var(--shadow-md);"></iframe>
+                    </div>
+                </div>
+
+                <div id="modulesInfo" class="info" style="margin-top: var(--spacing-lg);">
+                    📚 More modules coming soon! We're extracting content from NCERT textbooks.
+                </div>
+            </section>
+
+            <!-- Quizzes Section -->
+            <section id="quizzes-section" class="section">
+                <div class="card dashboard-card">
+                    <h2>📝 Quizzes</h2>
+                    <p>Test your knowledge with AI-generated or teacher-created quizzes</p>
+                </div>
+
+                <div class="portal-grid" id="quizPortalGrid">
+                    <div class="portal-card" onclick="showAIQuizModules()">
+                        <div class="icon">🤖</div>
+                        <h3>AI-Generated Quiz</h3>
+                        <p>Select a module and let AI create a custom quiz for you</p>
+                    </div>
+
+                    <div class="portal-card" onclick="showQuizCodeInput()">
+                        <div class="icon">👩‍🏫</div>
+                        <h3>Teacher Quiz</h3>
+                        <p>Enter a quiz code from your teacher to attempt</p>
+                    </div>
+                </div>
+
+                <!-- AI Quiz Module Selection (hidden by default) -->
+                <div id="aiQuizModuleContainer" class="card" style="display: none; margin-top: var(--spacing-lg);">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-md);">
+                        <h3 style="margin: 0;">Select a Module for AI Quiz</h3>
+                        <button onclick="hideAIQuizModules()" class="btn-secondary">Cancel</button>
+                    </div>
+                    <div class="module-grid" id="aiQuizModuleGrid" style="margin-top: var(--spacing-sm);">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- Quiz Code Input (hidden by default) -->
+                <div class="card" id="quizCodeCard" style="display: none; margin-top: var(--spacing-lg);">
+                    <h3>Enter Quiz Code</h3>
+                    <div class="form-group">
+                        <label for="quizCodeInput">Quiz Code</label>
+                        <input type="text" id="quizCodeInput" placeholder="Enter the 6-digit code from your teacher">
+                    </div>
+                    <button onclick="attemptTeacherQuiz()">Start Quiz</button>
+                    <button onclick="hideQuizCodeInput()" class="btn-secondary"
+                        style="margin-left: var(--spacing-sm);">Cancel</button>
+                </div>
+
+                <!-- Quiz Attempt Container (hidden by default) -->
+                <div id="quizAttemptContainer" class="quiz-attempt-container"
+                    style="display: none; margin-top: var(--spacing-lg);">
+                    <!-- Dynamic Quiz content -->
+                </div>
+            </section>
+
+            <!-- Virtual Labs Section -->
+            <section id="labs-section" class="section">
+                <div class="card dashboard-card">
+                    <h2>🧪 Virtual Labs</h2>
+                    <p>Explore interactive biotechnology experiments</p>
+                </div>
+
+                <div class="card dashboard-card">
+
+
+                    <div style="margin-top: var(--spacing-lg); text-align: center;">
+                        <a href="https://guru2005-chaithanya.github.io/BioTech_VirtualLabs/" target="_blank"
+                            class="send-btn"
+                            style="text-decoration: none; display: inline-block; padding: 1rem 2rem; font-size: 1.1rem;">
+                            🌐 Open Virtual Labs Portal
+                        </a>
+                        <p style="font-size: 0.8rem; color: var(--text-light); margin-top: 0.5rem;">
+                            You will be redirected to our external experiment portal
+                        </p>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Performance Section -->
+            <section id="performance-section" class="section">
+                <div class="card dashboard-card">
+                    <h2>📊 Performance Analytics</h2>
+                    <p>Track your learning progress and identify areas for improvement</p>
+                </div>
+
+                <!-- Stats Overview -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">Quizzes Attempted</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">0%</div>
+                        <div class="stat-label">Average Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">Modules Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">Questions Asked</div>
+                    </div>
+                </div>
+
+                <div class="card dashboard-card">
+                    <div class="info">
+                        📈 Performance tracking will be available once you start attempting quizzes and completing
+                        modules.
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chat History Section -->
+            <section id="history-section" class="section">
+                <div class="card dashboard-card">
+                    <h2>🕘 Chat History</h2>
+                    <p>Review your previous conversations with the AI assistant</p>
+                </div>
+
+                <div class="card">
+                    <div class="form-group">
+                        <label for="historySearch">Search History</label>
+                        <input type="text" id="historySearch" placeholder="Search your questions..."
+                            onkeyup="searchHistory()">
+                    </div>
+
+                    <div class="history-list" id="historyList">
+                        <div class="info">
+                            💬 Your chat history will appear here once you start asking questions.
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="../public/js/api.js"></script>
+    <script src="./js/dashboard.js"></script>
+
+</body>
+
+</html>

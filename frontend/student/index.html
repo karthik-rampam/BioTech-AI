@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioTech AI – Student Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../public/css/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <a href="../index.html" class="back-btn">← Back to Home</a>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>🎓 Student Portal</h2>
+                <p>Ask biology questions and get AI-powered answers tailored to your class</p>
+            </div>
+
+            <div class="controls-row">
+                <div class="form-group">
+                    <label for="studentClass">Class</label>
+                    <select id="studentClass">
+                        <option value="9">Class 9</option>
+                        <option value="10">Class 10</option>
+                        <option value="11">Class 11</option>
+                        <option value="12">Class 12</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="examMode">Exam Mode</label>
+                    <select id="examMode">
+                        <option value="normal">Normal</option>
+                        <option value="short">Short (2–3 marks)</option>
+                        <option value="long">Long (5–8 marks)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="inline">
+                    <input type="checkbox" id="useRag">
+                    <span>Use NCERT Content (RAG)</span>
+                </label>
+                <p style="font-size: 0.875rem; color: var(--text-light); margin-top: 0.25rem;">
+                    ⚠️ Note: RAG feature is currently unavailable. Uncheck this for general AI answers.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="question">Your Question</label>
+                <textarea id="question" placeholder="Ask your biology question here... (e.g., What is photosynthesis?)"
+                    autofocus></textarea>
+            </div>
+
+            <button onclick="askQuestion()" id="askBtn">
+                <span id="btnText">Ask Question</span>
+                <span id="btnSpinner" class="spinner" style="display: none;"></span>
+            </button>
+
+            <div id="errorBox" class="error" style="display:none;"></div>
+        </div>
+
+        <div class="card" id="answerCard" style="display:none;">
+            <h3>Answer:</h3>
+            <pre id="answerBox"></pre>
+        </div>
+    </div>
+
+    <script src="../public/js/api.js"></script>
+    <script>
+        // Auto-submit on Enter (Ctrl+Enter for new line)
+        document.getElementById('question').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey) {
+                e.preventDefault();
+                askQuestion();
+            }
+        });
+
+        async function askQuestion() {
+            const answerBox = document.getElementById("answerBox");
+            const answerCard = document.getElementById("answerCard");
+            const errorBox = document.getElementById("errorBox");
+            const askBtn = document.getElementById("askBtn");
+            const btnText = document.getElementById("btnText");
+            const btnSpinner = document.getElementById("btnSpinner");
+            const questionInput = document.getElementById("question");
+
+            // Validate input
+            if (!questionInput.value.trim()) {
+                errorBox.innerText = "⚠️ Please enter a question";
+                errorBox.style.display = "block";
+                questionInput.focus();
+                return;
+            }
+
+            // Hide error and show loading
+            errorBox.style.display = "none";
+            answerCard.style.display = "block";
+            answerBox.innerText = "⏳ Thinking...";
+
+            // Disable button and show spinner
+            askBtn.disabled = true;
+            btnText.style.display = "none";
+            btnSpinner.style.display = "inline-block";
+
+            const data = {
+                question: questionInput.value,
+                student_class: parseInt(document.getElementById("studentClass").value),
+                exam_mode: document.getElementById("examMode").value,
+                use_rag: document.getElementById("useRag").checked
+            };
+
+            try {
+                const res = await studentChat(data);
+                answerBox.innerText = res.answer;
+                answerBox.classList.add('fade-in');
+            } catch (error) {
+                answerCard.style.display = "none";
+                errorBox.innerText = "❌ Error: " + error.message + ". Please check if the backend server is running on port 8000.";
+                errorBox.style.display = "block";
+            } finally {
+                // Re-enable button and hide spinner
+                askBtn.disabled = false;
+                btnText.style.display = "inline";
+                btnSpinner.style.display = "none";
+            }
+        }
+    </script>
+
+</body>
+
+</html>
